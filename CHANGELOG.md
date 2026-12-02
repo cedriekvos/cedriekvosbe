@@ -7,6 +7,69 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.12] - 2026-12-02
+
+Symfony's HttpKernel, Mailer and Routing get patch releases that clear five
+security advisories, and `composer audit` passes again. Production is now
+deployed by hand after the push instead of by Buddy, and two new skills write
+down how to clear an advisory and cut a release. The site itself is
+unchanged.
+
+### Security
+
+- **Symfony HttpKernel** 8.1.11 to 8.1.13, clearing CVE-2026-133743 (no
+  severity given): while an inline fragment renders, forged `X-Forwarded-*`
+  headers can change the URLs of `asset()` and `absolute_url()`. It completes
+  the fix for CVE-2026-123339. Laravel never renders Symfony fragments.
+- **Symfony Mailer** 8.1.10 to 8.1.12, clearing CVE-2026-133751 and
+  CVE-2026-133755 (no severity given): a man in the middle can bypass
+  `require_tls` through a HELO fallback, so mail leaves unencrypted, and can
+  inject replies right after STARTTLS to skip AUTH or fake a delivery. The
+  site never sets `require_tls`, so there is no TLS guarantee for either flaw
+  to break.
+- **Symfony Routing** 8.1.11 to 8.1.12, clearing CVE-2026-133746 and
+  CVE-2026-133754 (no severity given): Symfony's `UrlGenerator` can still
+  produce URLs to another host, which completes the fix for CVE-2026-45065,
+  and host placeholder values can send generated URLs to another host.
+  Laravel uses Symfony Routing only to match routes and generates URLs with
+  its own `UrlGenerator`.
+
+### Added
+
+- **Workflow** — a security-update skill: judge each advisory against the
+  site, update only the affected packages with their dependencies, check the
+  lock, run the full `composer qa`, and commit the lock on its own. And a
+  release skill: run the full gate once, pick a patch or minor number the way
+  the history does, write the changelog entry from the commits since the last
+  tag, then commit and tag. Neither pushes nor deploys.
+
+### Changed
+
+- **Dependencies** — only the three Symfony packages and their dependencies
+  are updated, so `composer.json` is unchanged. HttpKernel 8.1.13 needs
+  HttpFoundation 8.1.12 or later, and the update took the newest versions the
+  constraints allow: HttpFoundation, ErrorHandler, EventDispatcher and Mime go
+  to 8.2.0, with the new `symfony/polyfill-deepclone` 1.43.2 that
+  HttpFoundation 8.2 requires. VarDumper goes to 8.1.12 and
+  `egulias/email-validator` to 4.0.5.
+
+### Removed
+
+- **Deployment** — the Buddy pipeline. A push to `main` no longer deploys;
+  the user deploys production afterwards with a script that stays outside the
+  repository. Like the pipeline, it runs `composer qa`, uploads the release
+  with rsync, and runs `composer install` and artisan on the server.
+  `.ai/rules/buddy.md` goes with the pipeline, and
+  `.ai/rules/composer-lock.md` drops the check against the latest Composer
+  release: the deploy now validates the lock with the Composer of the Sail
+  image, the one that wrote it.
+
+### Fixed
+
+- **Documentation** — the Workflow outline listed `AGENTS.md` as a source. The
+  file is gone: Boost writes it only for agents other than Claude Code, and
+  `boost.json` lists Claude Code alone.
+
 ## [1.7.11] - 2026-11-21
 
 Laravel goes to 13.43.0, which clears a security advisory, and
@@ -625,7 +688,8 @@ the editor account, sessions, cache and queue.
 - **Documentation** — a Gherkin spec and Dutch `leesmij` per feature, seven ADRs,
   and a generated architecture site.
 
-[Unreleased]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.11...HEAD
+[Unreleased]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.12...HEAD
+[1.7.12]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.11...1.7.12
 [1.7.11]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.10...1.7.11
 [1.7.10]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.9...1.7.10
 [1.7.9]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.8...1.7.9
