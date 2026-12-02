@@ -59,14 +59,9 @@ When the dry run cannot reach a patched version:
 Read `.ai/rules/composer-lock.md` and follow it; it lists the traps behind
 the 1.7.8 and 1.7.9 deploys. In short:
 
-- The deploy installs the latest Composer. Compare `composer --version` with
-  `https://getcomposer.org/versions`. If the local one is older, compare
-  `Locker::getContentHash()` in `src/Composer/Package/Locker.php` between the
-  two tags on `raw.githubusercontent.com/composer/composer/<tag>/`. Identical
-  code means the deploy accepts the lock. Otherwise stop: the user rebuilds the
-  Sail image on the host with `sail build --no-cache`, and you rerun the update.
 - `git diff composer.lock | grep content-hash` prints nothing while
-  `composer.json` is unchanged.
+  `composer.json` is unchanged. The deploy validates the lock with the
+  Composer of the Sail image, the one you write it with.
 - When the update touches `rector/rector`, `phpstan/*`, `larastan` or
   `driftingly/rector-laravel`, the full `composer qa` below runs them uncached.
 
@@ -99,8 +94,8 @@ composer.json is unchanged:
 - laravel/framework 13.38.0 -> 13.43.0
 - <each package that moved, old -> new, grouped by vendor>
 
-Written with Composer 2.11.1. <how the content-hash was checked>. The
-full composer qa passes, mutation and browser suites included.
+Written with Composer 2.11.1; the content-hash is unchanged. The full
+composer qa passes, mutation and browser suites included.
 ```
 
 With more than two packages, the summary names the group instead, as in
@@ -111,6 +106,4 @@ With more than two packages, the summary names the group instead, as in
 If the user asked for a release, continue with the `release` skill and give
 it the verdicts and the packages that moved, for its `### Security` and
 `### Changed` items. Otherwise report what was updated, the verdict per
-advisory, and whether `composer qa` passed. When local Composer is older than
-the latest release, also tell the user to rebuild the Sail image, even when the
-hash still matches.
+advisory, and whether `composer qa` passed.

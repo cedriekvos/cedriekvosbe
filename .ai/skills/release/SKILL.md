@@ -9,8 +9,8 @@ metadata:
 
 A release is one commit, `chore(release): version X.Y.Z`, that adds an entry
 to `CHANGELOG.md` and writes the number to `version`, plus a tag on that
-commit. Make one only when the user asks for it. Never push: the Buddy deploy
-runs on every push to `main`, so the push is the user's call.
+commit. Make one only when the user asks for it. Push only when the user says
+so, and never deploy: the user deploys production after the push.
 
 ## 1. Check what ships
 
@@ -96,6 +96,6 @@ without annotation, as every earlier tag is: `git tag X.Y.Z`.
 ## Before you hand over
 
 Report the version, the commits and the tag, and say whether `composer qa`
-passed. Then ask whether to push both with `git push origin main X.Y.Z`;
-pushing `main` starts the production deploy. If the release turns out wrong
-before it is pushed, ask before you move the tag or change the commit.
+passed. Then ask whether to push both with `git push origin main X.Y.Z`. The
+push does not deploy; the user deploys afterwards. If the release turns out
+wrong before it is pushed, ask before you move the tag or change the commit.
