@@ -9,8 +9,9 @@ metadata:
 
 A release is one commit, `chore(release): version X.Y.Z`, that adds an entry
 to `CHANGELOG.md` and writes the number to `version`, plus a tag on that
-commit. Make one only when the user asks for it. Push only when the user says
-so, and never deploy: the user deploys production after the push.
+commit. Make one only when the user asks for it. Never push and never deploy:
+you run inside the Sail container, which has no GitHub credentials, so the
+user pushes from the host and deploys production after the push.
 
 ## 1. Check what ships
 
@@ -96,6 +97,7 @@ without annotation, as every earlier tag is: `git tag X.Y.Z`.
 ## Before you hand over
 
 Report the version, the commits and the tag, and say whether `composer qa`
-passed. Then ask whether to push both with `git push origin main X.Y.Z`. The
-push does not deploy; the user deploys afterwards. If the release turns out
-wrong before it is pushed, ask before you move the tag or change the commit.
+passed. Then give the user the command that pushes both, to run on the host:
+`git push origin main X.Y.Z`. The push does not deploy; the user deploys
+afterwards. If the release turns out wrong before it is pushed, ask before you
+move the tag or change the commit.
