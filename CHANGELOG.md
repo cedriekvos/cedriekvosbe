@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.13] - 2026-12-04
+
+Laravel goes to 13.45.0, which clears a high-severity security advisory, and
+`composer audit` passes again. A plan for the move to PHP 8.5 joins the
+documentation. The site itself is unchanged.
+
+### Security
+
+- **Laravel** 13.43.0 to 13.45.0, clearing CVE-2026-142610
+  (GHSA-c25c-x5r7-2v5m, high): the `multiple_of` rule, and `gt`, `gte`, `lt`
+  and `lte` when they compare against another numeric field, expand the input
+  without bounding its exponent, so a request with an extreme exponent can
+  exhaust memory and CPU. The site uses none of these rules: it validates only
+  the login form and the admin forms, and none of their fields is numeric.
+
+### Added
+
+- **Documentation** — `documentation/plans/` holds plans for work that spans
+  the repository, the Sail image and the server. The first moves the project
+  from PHP 8.4 to 8.5 in phases, through a constraint that allows both, so
+  production can switch PHP in the Level27 panel, and back, without a deploy.
+  The hub lists the folder.
+
+### Changed
+
+- **Dependencies** — only `laravel/framework` and its dependencies are
+  updated, so `composer.json` is unchanged. Twelve Symfony components go to
+  8.2.0, HttpKernel, Mailer and Routing among them, and Guzzle to 8.6.2 with
+  PSR-7 3.6.0, with patch releases of Prompts, `league/uri`, Carbon and
+  phpdotenv. `symfony/polyfill-uuid` goes, because `symfony/uid` 8.2 no
+  longer needs it.
+- **Workflow** — the release skill no longer pushes. Claude Code runs inside
+  the Sail container, which has no GitHub credentials, so the skill hands the
+  user the push command to run on the host.
+
 ## [1.7.12] - 2026-12-02
 
 Symfony's HttpKernel, Mailer and Routing get patch releases that clear five
@@ -688,7 +723,8 @@ the editor account, sessions, cache and queue.
 - **Documentation** — a Gherkin spec and Dutch `leesmij` per feature, seven ADRs,
   and a generated architecture site.
 
-[Unreleased]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.12...HEAD
+[Unreleased]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.13...HEAD
+[1.7.13]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.12...1.7.13
 [1.7.12]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.11...1.7.12
 [1.7.11]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.10...1.7.11
 [1.7.10]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.9...1.7.10
