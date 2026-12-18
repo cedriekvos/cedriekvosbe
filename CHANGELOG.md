@@ -7,6 +7,86 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.14] - 2026-12-18
+
+Thirteen packages are updated, which clears 42 security advisories, and
+`composer audit` passes again. One of them, in Symfony's HttpFoundation,
+reached the site. The site itself is unchanged.
+
+### Security
+
+- **Symfony HttpFoundation** 8.2.0 to 8.2.2, clearing CVE-2026-149603 (high):
+  a crafted multipart request made FileBag create an uploaded file with a path
+  the client chose. Laravel reads every request with
+  `Request::createFromGlobals()`, so an anonymous POST to any URL could learn
+  whether a file exists on the server, or make it open an FTP connection to
+  any host. The site handles no uploads, so no file could be read or moved.
+  The same update clears CVE-2026-149628 and CVE-2026-151726 (high),
+  CVE-2026-151222, CVE-2026-149601, CVE-2026-149622 and CVE-2026-149602
+  (medium) and CVE-2026-150267 (low), in UriSigner, HttpCache, Symfony's
+  session handlers and the parsing of trusted forwarded headers. Laravel uses
+  none of these, and the site trusts no proxies.
+- **Symfony HttpKernel and ErrorHandler** 8.2.0 to 8.2.2, clearing
+  CVE-2026-149617 (high), CVE-2026-150097, CVE-2026-149636, CVE-2026-149646,
+  CVE-2026-149623, CVE-2026-149618 and CVE-2026-149630 (medium) and
+  CVE-2026-151743 (low): flaws in HttpCache, ESI, `#[Cache]`, Serializer
+  payloads, and the way Symfony's ErrorHandler and ErrorListener log an
+  exception. Laravel uses none of these; it reports exceptions with its own
+  handler.
+- **Symfony Mime and Mailer** 8.2.0 to 8.2.2, clearing CVE-2026-149606,
+  CVE-2026-149604 and CVE-2026-149605 (high), CVE-2026-149607 and
+  CVE-2026-149610 (medium), and CVE-2026-149608 and CVE-2026-151733 (low):
+  crafted header values make Mime take quadratic time or exhaust memory, an
+  address with angle brackets in its local part goes to another domain, bare
+  line feeds become SMTP commands, and DKIM and S/MIME messages can be altered
+  or leak blind copies. The only mail the site sends is the vulnerability
+  alert to the admin, with a fixed subject, a configured recipient and the
+  default encodings, and without DKIM or S/MIME.
+- **Symfony Routing** 8.2.0 to 8.2.2, clearing CVE-2026-149620 and
+  CVE-2026-149619 (medium) and CVE-2026-149621 (low): routes spelled with
+  `{!_locale}` or made only of optional variables could slip past
+  `access_control` rules, and Symfony's RedirectController could redirect to
+  another host. No route here has that shape, Laravel has its own
+  RedirectController, and the admin is protected by route middleware.
+- **Laravel** 13.45.0 to 13.48.0, clearing GHSA-4829-mfp9-g3rr,
+  GHSA-mgcq-m6gm-6rf9, GHSA-95r9-r7qm-3h5q, GHSA-584h-q53v-xhgf,
+  GHSA-ghf7-h74p-xxrm and GHSA-fm9p-5jp3-v552 (medium): a trusted
+  `X-Forwarded-Prefix` could change generated URLs, password reset links and
+  Vite tags; the two-argument `whereRelation()`, `wherePivot()` and
+  `whereNot()` took user input as the operator; wildcard validation messages
+  could exhaust memory; and a backslash got past `enforceSameOrigin()`. The
+  site trusts no proxies, has no password reset or wildcard rules, and calls
+  none of these methods.
+- **Livewire** 4.4.8 to 4.4.13, clearing GHSA-vw9g-2c4c-g767 (medium): an
+  update sent through another host could skip the persistent middleware of a
+  domain-constrained route. The site has no domain-constrained routes.
+- **CommonMark** 2.10.4 to 2.10.15, clearing GHSA-jj45-w5cj-2hc8 and
+  GHSA-8q9g-2c37-97xp (medium) and GHSA-h4px-59g8-q37c (low): crafted Markdown
+  could take seconds to minutes to render. Only the admin writes Markdown
+  here, and the site does not use `AttributesExtension`.
+- **Guzzle** 8.6.2 to 8.8.1, clearing GHSA-jxpx-53gf-mvvw (high) and
+  GHSA-q8xj-qg45-4pvq (low): a `Proxy` request header became the HTTP proxy on
+  CLI application servers such as RoadRunner, and malformed response header
+  lines were read as headers. The site runs on no such server and makes no
+  outgoing HTTP requests.
+- **amphp/http-server** 3.4.8 to 3.4.10, clearing GHSA-943r-7vgw-m4m9 (high):
+  an HTTP/2 frame for an invalid stream could crash the server. It is the
+  server of the browser suite and never reaches production.
+- **Laravel MCP** 1.1.1 to 1.4.0, clearing GHSA-xm6v-m5jf-fqcc (medium), and
+  **Pint** 1.32.1 to 1.33.0, clearing GHSA-x3fj-vxgr-g763 (medium): the MCP
+  client followed redirects of a remote server, and a `pint.json` could write
+  the cache file outside the project. Both are development tools that never
+  reach production, and neither case applies here.
+
+### Changed
+
+- **Dependencies** — only the 13 affected packages and their dependencies are
+  updated, so `composer.json` is unchanged. Besides the packages above, the
+  rest of Symfony goes to 8.2.1 or 8.2.2, its polyfills to 1.44.1, Monolog to
+  3.14.0, Carbon to 3.16.0, PSR-7 to 3.7.0 and Prompts to 0.3.29. Among the
+  development packages, the amphp helpers, `revolt/event-loop` 1.1.0,
+  `webmozart/assert` 2.6.0 and `league/uri-components` 7.10.1 move too.
+
 ## [1.7.13] - 2026-12-04
 
 Laravel goes to 13.45.0, which clears a high-severity security advisory, and
@@ -723,7 +803,8 @@ the editor account, sessions, cache and queue.
 - **Documentation** — a Gherkin spec and Dutch `leesmij` per feature, seven ADRs,
   and a generated architecture site.
 
-[Unreleased]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.13...HEAD
+[Unreleased]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.14...HEAD
+[1.7.14]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.13...1.7.14
 [1.7.13]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.12...1.7.13
 [1.7.12]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.11...1.7.12
 [1.7.11]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.10...1.7.11
