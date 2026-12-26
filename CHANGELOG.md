@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.15] - 2026-12-26
+
+CommonMark and Carbon are updated, which clears three security advisories,
+and `composer audit` passes again. The site itself is unchanged.
+
+### Security
+
+- **CommonMark** 2.10.15 to 2.11.5, clearing GHSA-3jp3-hwvj-8g9p (medium):
+  many small tables, or one long heading with many table-of-contents
+  placeholders, get past `max_autocompleted_cells` and
+  `max_placeholder_entries`, so about 32 KB of Markdown can exhaust a 128 MB
+  memory limit. The site uses neither `TableExtension` nor
+  `TableOfContentsExtension`, and only the admin writes Markdown.
+- **Carbon** 3.16.0 to 3.17.0, clearing GHSA-5cvh-686p-h46c (medium) and
+  GHSA-3hfg-7jjg-93f8 (low): `parseFromLocale()` on long localized text, and
+  `CarbonInterval::createFromFormat()` with a long format and value, take
+  quadratic time. The site never parses dates with Carbon, it only formats
+  `Carbon::now()`, and it never uses `CarbonInterval`.
+
+### Changed
+
+- **Dependencies** — only CommonMark and Carbon move, so `composer.json` is
+  unchanged. CommonMark's new minor release renders the posts, pages and
+  microblog the same way.
+
 ## [1.7.14] - 2026-12-18
 
 Thirteen packages are updated, which clears 42 security advisories, and
@@ -803,7 +828,8 @@ the editor account, sessions, cache and queue.
 - **Documentation** — a Gherkin spec and Dutch `leesmij` per feature, seven ADRs,
   and a generated architecture site.
 
-[Unreleased]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.14...HEAD
+[Unreleased]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.15...HEAD
+[1.7.15]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.14...1.7.15
 [1.7.14]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.13...1.7.14
 [1.7.13]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.12...1.7.13
 [1.7.12]: https://github.com/cedriekvos/cedriekvosbe/compare/1.7.11...1.7.12
